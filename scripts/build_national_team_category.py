@@ -113,3 +113,5 @@ def main():
     with open(TARGET,"w",encoding="utf-8") as f: json.dump(payload,f,ensure_ascii=False,separators=(",",":"))
     print("Wrote",TARGET,"dates",len(dates),"range",dates[0],dates[-1],flush=True)
 if __name__=="__main__": main()
+
+# Rebuild trigger: keep the new category ETF unit series refreshed with the daily history.
