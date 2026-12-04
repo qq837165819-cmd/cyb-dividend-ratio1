@@ -55,6 +55,7 @@ def main():
     last_shares={}
     prev_shares={}
     cat_mv={cat:[] for cat in CATEGORIES}
+    cat_units={cat:[] for cat in CATEGORIES}
     cat_flow={cat:[] for cat in CATEGORIES}
     total_mv=[]
     cumulative={cat:0.0 for cat in CATEGORIES}
@@ -80,6 +81,11 @@ def main():
                 prev_shares[code]=current
             elif code in last_shares and code in last_nav:
                 mv[CAT_MAP[code]] += last_shares[code]*last_nav[code]/1e8
+        # Aggregate ETF outstanding units by index category (100 million units).
+        for cat in CATEGORIES:
+            unit_codes=[code for code,category in CAT_MAP.items() if category==cat and code in prev_shares]
+            unit_total=sum(prev_shares[code] for code in unit_codes)
+            cat_units[cat].append(round(unit_total/1e8,3) if unit_codes else None)
         total=sum(mv.values())
         total_mv.append(round(total,3))
         for cat in CATEGORIES:
@@ -99,7 +105,7 @@ def main():
       "latest_date":dates[-1],
       "start_date":dates[0],
       "etf_count":len(codes),
-      "categories":[{"name":cat,"share":cat_mv[cat],"flow":cat_flow[cat],"cumulative":cat_cum[cat]} for cat in CATEGORIES],
+      "categories":[{"name":cat,"share":cat_mv[cat],"flow":cat_flow[cat],"cumulative":cat_cum[cat],"units":cat_units[cat]} for cat in CATEGORIES],
       "dates":[f"{d[:4]}-{d[4:6]}-{d[6:]}" for d in dates],
       "total_market_value":total_mv,
       "note":"ETF share-change estimates are flow proxies, not verified Central Huijin holdings. Newly added or incompletely covered ETFs only contribute from their first available historical share record; missing earlier history is not treated as zero."
