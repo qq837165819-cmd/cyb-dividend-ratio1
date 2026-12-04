@@ -55,7 +55,7 @@
 <div class="hint" style="margin-top:8px">前三类指数合计持仓市值 7,565.7亿元，占全部跟踪ETF总持仓市值约 67.08%。</div>
 </section>
 <section class="panel">
-<div class="section-title">国家队创业板 / 科创板ETF持有份额｜近五年</div>
+<div class="section-title">国家队创业板 / 科创板ETF持有份额｜全部历史</div>
 <div class="hint">分别汇总跟踪创业板与科创板50指数的ETF每日份额，单位：亿份。这里展示的是ETF份额变化，不是持仓市值变化；属于国家队ETF跟踪口径的代理数据，不等同于中央汇金官方账户的完整持仓披露。</div>
 <div id="nationalTeamUnitsChart" class="chart" style="height:430px"></div>
 <div class="hint" id="nationalTeamUnitsStatus">正在读取创业板和科创板ETF历史份额……</div>
@@ -211,11 +211,13 @@ function renderNationalTeamCategories(){
  cumOpt.tooltip.valueFormatter=v=>v==null?'暂无数据':Number(v).toFixed(1)+' 亿元';
  cumOpt.series=p.categories.map((c,i)=>({name:c.name,type:'line',data:c.cumulative.slice(from),showSymbol:false,symbol:'none',connectNulls:false,lineStyle:{width:2,color:colors[i%colors.length]}}));
  const unitCategories=p.categories.filter(c=>['创业板','科创板50'].includes(c.name)&&Array.isArray(c.units));
+ const unitDates=p.dates;
  const unitsOpt=JSON.parse(JSON.stringify(common));
  unitsOpt.yAxis.name='ETF持有份额（亿份）';
  unitsOpt.yAxis.axisLabel.formatter=v=>Number(v).toFixed(0);
  unitsOpt.tooltip.valueFormatter=v=>v==null?'暂无数据':Number(v).toFixed(2)+' 亿份';
- unitsOpt.series=unitCategories.map(c=>({name:c.name==='科创板50'?'科创板50':'创业板',type:'line',data:c.units.slice(from),showSymbol:false,symbol:'none',connectNulls:false,lineStyle:{width:2.5,color:c.name==='创业板'?'#b58cff':'#48c8e8'}}));
+ unitsOpt.xAxis.data=unitDates;
+ unitsOpt.series=unitCategories.map(c=>({name:c.name==='科创板50'?'科创板50':'创业板',type:'line',data:c.units,showSymbol:false,symbol:'none',connectNulls:false,lineStyle:{width:2.5,color:c.name==='创业板'?'#b58cff':'#48c8e8'}}));
  charts.nationalTeamUnits.setOption(unitsOpt,true);
  const unitStatus=document.getElementById('nationalTeamUnitsStatus');
  const latestUnit=c=>{const vals=c?.units?.filter(v=>v!=null)||[];return vals.length?Number(vals[vals.length-1]).toFixed(2):'暂无'};
