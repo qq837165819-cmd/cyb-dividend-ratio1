@@ -55,6 +55,12 @@
 <div class="hint" style="margin-top:8px">前三类指数合计持仓市值 7,565.7亿元，占全部跟踪ETF总持仓市值约 67.08%。</div>
 </section>
 <section class="panel">
+<div class="section-title">国家队创业板 / 科创板ETF持有份额｜近五年</div>
+<div class="hint">分别汇总跟踪创业板与科创板50指数的ETF每日份额，单位：亿份。这里展示的是ETF份额变化，不是持仓市值变化；属于国家队ETF跟踪口径的代理数据，不等同于中央汇金官方账户的完整持仓披露。</div>
+<div id="nationalTeamUnitsChart" class="chart" style="height:430px"></div>
+<div class="hint" id="nationalTeamUnitsStatus">正在读取创业板和科创板ETF历史份额……</div>
+</section>
+<section class="panel">
 <div class="section-title">国家队各类ETF持仓占比｜近五年</div>
 <div class="hint">各类ETF持仓市值占29只跟踪ETF总市值的比例，按真实份额与单位净值估算；可点击图例隐藏类别。</div>
 <div id="nationalTeamShareChart" class="chart" style="height:460px"></div>
@@ -102,7 +108,7 @@
 </main>
 <script>
 const API='https://push2his.eastmoney.com/api/qt/stock/kline/get',TOKEN='7eea3edcaed734bea9cbfc24409ed989';
-const charts={overview:echarts.init(document.getElementById('overview')),vxn:echarts.init(document.getElementById('vxnChart')),vix:echarts.init(document.getElementById('vixChart')),nationalTeamCyb:echarts.init(document.getElementById('nationalTeamCybChart')),nationalTeamCsi:echarts.init(document.getElementById('nationalTeamCsiChart')),nationalTeamShare:echarts.init(document.getElementById('nationalTeamShareChart')),nationalTeamCumulative:echarts.init(document.getElementById('nationalTeamCumulativeChart')),firstBoardPremium:echarts.init(document.getElementById('firstBoardPremiumChart'))};
+const charts={overview:echarts.init(document.getElementById('overview')),vxn:echarts.init(document.getElementById('vxnChart')),vix:echarts.init(document.getElementById('vixChart')),nationalTeamCyb:echarts.init(document.getElementById('nationalTeamCybChart')),nationalTeamCsi:echarts.init(document.getElementById('nationalTeamCsiChart')),nationalTeamShare:echarts.init(document.getElementById('nationalTeamShareChart')),nationalTeamUnits:echarts.init(document.getElementById('nationalTeamUnitsChart')),nationalTeamCumulative:echarts.init(document.getElementById('nationalTeamCumulativeChart')),firstBoardPremium:echarts.init(document.getElementById('firstBoardPremiumChart'))};
 let data=[],period='10';
 async function fetchDaily(secid){const url=API+'?secid='+secid+'&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61&klt=101&fqt=0&beg=20161031&end=20500101&lmt=10000&ut='+TOKEN+'&_='+Date.now();const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const json=await res.json();if(!json?.data?.klines)throw Error('指数 '+secid+' 未返回数据');return json.data.klines.map(s=>{const a=s.split(',');return {date:a[0],open:+a[1],close:+a[2],high:+a[3],low:+a[4]}}).filter(x=>x.date&&[x.open,x.close,x.high,x.low].every(v=>v>0&&Number.isFinite(v)))}
 async function fetchVolatilityDaily(symbol){const url='./data/'+symbol+'.json?v='+Date.now();const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw Error(symbol+'本地行情文件 HTTP '+res.status);const rows=await res.json();if(!Array.isArray(rows)||rows.length<100)throw Error(symbol+'历史数据不足：'+(rows?.length||0)+'行');return rows.filter(x=>x.date&&[x.open,x.high,x.low,x.close].every(v=>Number.isFinite(Number(v))&&Number(v)>0)).map(x=>({date:x.date,open:+x.open,high:+x.high,low:+x.low,close:+x.close})).sort((a,b)=>a.date.localeCompare(b.date))}
@@ -204,6 +210,18 @@ function renderNationalTeamCategories(){
  cumOpt.yAxis.name='累计净买入（亿元）';
  cumOpt.tooltip.valueFormatter=v=>v==null?'暂无数据':Number(v).toFixed(1)+' 亿元';
  cumOpt.series=p.categories.map((c,i)=>({name:c.name,type:'line',data:c.cumulative.slice(from),showSymbol:false,symbol:'none',connectNulls:false,lineStyle:{width:2,color:colors[i%colors.length]}}));
+ const unitCategories=p.categories.filter(c=>['创业板','科创板50'].includes(c.name)&&Array.isArray(c.units));
+ const unitsOpt=JSON.parse(JSON.stringify(common));
+ unitsOpt.yAxis.name='ETF持有份额（亿份）';
+ unitsOpt.yAxis.axisLabel.formatter=v=>Number(v).toFixed(0);
+ unitsOpt.tooltip.valueFormatter=v=>v==null?'暂无数据':Number(v).toFixed(2)+' 亿份';
+ unitsOpt.series=unitCategories.map(c=>({name:c.name==='科创板50'?'科创板50':'创业板',type:'line',data:c.units.slice(from),showSymbol:false,symbol:'none',connectNulls:false,lineStyle:{width:2.5,color:c.name==='创业板'?'#b58cff':'#48c8e8'}}));
+ charts.nationalTeamUnits.setOption(unitsOpt,true);
+ const unitStatus=document.getElementById('nationalTeamUnitsStatus');
+ const latestUnit=c=>{const vals=c?.units?.filter(v=>v!=null)||[];return vals.length?Number(vals[vals.length-1]).toFixed(2):'暂无'};
+ const cyb=unitCategories.find(c=>c.name==='创业板'),star=unitCategories.find(c=>c.name==='科创板50');
+ unitStatus.className='ok';
+ unitStatus.textContent='数据截至 '+p.latest_date+'；创业板 '+latestUnit(cyb)+' 亿份，科创板50 '+latestUnit(star)+' 亿份。统计范围为已纳入跟踪的ETF，历史新增产品从首次可用份额日期起计入。';
  charts.nationalTeamShare.setOption(shareOpt,true);
  charts.nationalTeamCumulative.setOption(cumOpt,true);
 }
