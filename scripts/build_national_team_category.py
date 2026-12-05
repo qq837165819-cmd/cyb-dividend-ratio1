@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Build five-year category-level ETF holdings-share and cumulative-flow history."""
+"""Build full-available-history category-level ETF holdings-share and cumulative-flow history."""
 import json, time, requests
 from datetime import date
 from bisect import bisect_right
@@ -42,8 +42,8 @@ def main():
     shares=cache.get("shares",{})
     all_dates=sorted(d for d,m in shares.items() if m)
     if not all_dates: raise RuntimeError("No share history found")
-    start=(date.today().replace(year=date.today().year-5)).strftime("%Y%m%d")
-    dates=[d for d in all_dates if d>=start]
+    # Keep every date available in the upstream share cache; do not truncate to five years.
+    dates=all_dates
     codes=sorted(CAT_MAP)
     navs={}
     for i,code in enumerate(codes,1):
