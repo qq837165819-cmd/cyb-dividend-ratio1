@@ -196,10 +196,9 @@ async function loadNationalTeamCategories(){
 }
 function renderNationalTeamCategories(){
  const p=nationalTeamCategoryData;if(!p)return;
- const end=p.dates[p.dates.length-1],cut=new Date(end+'T12:00:00');cut.setFullYear(cut.getFullYear()-5);
- const start=cut.toISOString().slice(0,10);
- let from=p.dates.findIndex(d=>d>=start);if(from<0)from=0;
- const dates=p.dates.slice(from);
+ // Display the full date range available in the data file.
+ const from=0;
+ const dates=p.dates;
  const colors=['#f5ad55','#48c8e8','#b58cff','#ef7777','#81d9ad','#d7a6ff','#f0d264','#62a8ff','#ff9d6e','#5fd1c1','#c2a3ff','#e6a4c8','#9eb2c9'];
  const common={animation:false,backgroundColor:'transparent',tooltip:{trigger:'axis',axisPointer:{type:'cross'},confine:true},legend:{type:'scroll',top:2,textStyle:{color:'#cbd5e1'},pageTextStyle:{color:'#cbd5e1'}},grid:{left:66,right:22,top:62,bottom:62},xAxis:{type:'category',data:dates,axisLabel:{color:'#91a0ba',hideOverlap:true},axisLine:{lineStyle:{color:'#52627a'}},axisTick:{show:false}},yAxis:{type:'value',scale:true,axisLabel:{color:'#91a0ba'},splitLine:{lineStyle:{color:'#293956',type:'dashed'}}},dataZoom:[{type:'inside',zoomOnMouseWheel:true},{type:'slider',height:14,bottom:8,textStyle:{color:'#91a0ba'}}]};
  const shareOpt=JSON.parse(JSON.stringify(common));
